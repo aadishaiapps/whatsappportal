@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI WhatsApp Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { teal: { 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 min-h-screen flex flex-col font-sans text-slate-100 selection:bg-teal-500/30 selection:text-teal-200 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950">
+
+    <nav class="bg-slate-900/40 backdrop-blur-xl border-b border-slate-800 p-5 px-8 shadow-2xl sticky top-0 z-50 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/20">
+                <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+            </div>
+            <h1 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 tracking-tight">WhatsApp AI Portal</h1>
+        </div>
+        <div class="text-xs font-semibold px-3 py-1 bg-teal-500/10 text-teal-400 rounded-full border border-teal-500/20">Flash-Lite Optimized</div>
+    </nav>
+
+    <main class="flex-grow p-6 sm:p-10 flex flex-col">
+        <!-- 1. Home / Login Screen -->
+        <section id="homeScreen" class="w-full max-w-3xl mx-auto text-center mt-12 sm:mt-24">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700 mb-8 backdrop-blur-sm">
+                <span class="flex h-2 w-2 rounded-full bg-teal-400"></span>
+                <span class="text-sm font-medium text-slate-300">Smart Batch Processing</span>
+            </div>
+            <h2 class="text-5xl sm:text-7xl font-extrabold text-white mb-6 leading-tight tracking-tighter">Automate Your <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-teal-600">Outreach</span></h2>
+            
+            <div id="whatsappSetup" class="hidden flex-col items-center gap-6 animate-in zoom-in-95 duration-500 mt-12">
+                <div class="bg-slate-900/80 backdrop-blur-md p-8 rounded-3xl border border-slate-700 shadow-2xl w-full max-w-md mx-auto">
+                    <div class="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-inner">
+                        <svg class="w-8 h-8 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <p class="text-lg font-medium text-slate-200 mb-6">Ensure WhatsApp Web is active before proceeding.</p>
+                    <a href="https://web.whatsapp.com" target="_blank" class="block w-full py-3 bg-slate-800 hover:bg-slate-700 text-teal-400 font-bold rounded-xl transition border border-slate-700 mb-4">Open WhatsApp Web</a>
+                    <button onclick="goToApiSetup()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 rounded-xl font-bold hover:from-teal-400 hover:to-teal-500 transition shadow-lg shadow-teal-900/30">I'm Logged In</button>
+                </div>
+            </div>
+
+            <div id="apiSetup" class="hidden flex-col items-center gap-4 animate-in zoom-in-95 duration-500 mt-12">
+                <div class="bg-slate-900/80 backdrop-blur-md p-8 rounded-3xl border border-slate-700 shadow-2xl w-full max-w-md mx-auto">
+                    <label class="block text-left text-sm font-semibold text-slate-400 mb-2">Gemini API Key</label>
+                    <input type="password" id="apiKeyInput" placeholder="AI Studio Key..." class="w-full bg-slate-950 border border-slate-700 p-4 rounded-xl text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition mb-6 shadow-inner placeholder-slate-600">
+                    <button onclick="startApp()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-4 rounded-xl font-bold hover:from-teal-400 hover:to-teal-500 transition shadow-lg shadow-teal-900/30 text-lg">Launch Workspace</button>
+                </div>
+            </div>
+
+            <button id="getStartedBtn" onclick="showWhatsappSetup()" class="bg-white text-slate-950 px-10 py-4 rounded-2xl font-bold text-lg hover:scale-105 transition-all shadow-2xl shadow-teal-500/20 mt-8">Enter Portal</button>
+        </section>
+
+        <!-- 2. Configuration Screen -->
+        <section id="configScreen" class="w-full max-w-6xl mx-auto hidden animate-in slide-in-from-bottom-8 duration-700">
+            <h3 class="text-3xl font-bold text-white mb-8">Campaign Setup</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Step 1: Upload PDF -->
+                <div class="border border-slate-800 bg-slate-900/50 backdrop-blur-sm p-6 rounded-3xl relative overflow-hidden group hover:border-slate-600 transition duration-300 shadow-lg">
+                    <div class="absolute inset-0 bg-gradient-to-br from-teal-500/5 to-transparent opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                    <div class="relative z-10 flex flex-col h-full justify-center items-center">
+                        <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center mb-4 text-slate-400 group-hover:text-teal-400 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <label class="block text-xs uppercase text-slate-500 mb-2 font-bold tracking-widest">Performance PDF</label>
+                        <input type="file" id="pdfFile" accept=".pdf" class="hidden" onchange="updateFileStatus('pdfFile', 'pdfStatus')">
+                        <label for="pdfFile" class="cursor-pointer bg-slate-800/80 px-5 py-2.5 rounded-xl text-slate-300 text-sm font-semibold hover:bg-slate-700 hover:text-white transition w-full text-center border border-slate-700">Browse File</label>
+                        <div id="pdfStatus" class="mt-3 text-xs text-slate-500 truncate w-full text-center font-medium">No file selected</div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Upload Excel -->
+                <div class="border border-slate-800 bg-slate-900/50 backdrop-blur-sm p-6 rounded-3xl relative overflow-hidden group hover:border-slate-600 transition duration-300 shadow-lg">
+                    <div class="absolute inset-0 bg-gradient-to-br from-teal-500/5 to-transparent opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                    <div class="relative z-10 flex flex-col h-full justify-center items-center">
+                        <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center mb-4 text-slate-400 group-hover:text-teal-400 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <label class="block text-xs uppercase text-slate-500 mb-2 font-bold tracking-widest">Contact Excel</label>
+                        <input type="file" id="excelFile" accept=".xlsx,.xls" class="hidden" onchange="updateFileStatus('excelFile', 'excelStatus')">
+                        <label for="excelFile" class="cursor-pointer bg-slate-800/80 px-5 py-2.5 rounded-xl text-slate-300 text-sm font-semibold hover:bg-slate-700 hover:text-white transition w-full text-center border border-slate-700">Browse File</label>
+                        <div id="excelStatus" class="mt-3 text-xs text-slate-500 truncate w-full text-center font-medium">No file selected</div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Global Settings -->
+                <div class="border border-slate-800 bg-slate-900/50 backdrop-blur-sm p-6 rounded-3xl flex flex-col justify-center shadow-lg">
+                    <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center mb-4 text-slate-400 mx-auto">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </div>
+                    <label class="block text-xs uppercase text-slate-500 mb-2 font-bold tracking-widest text-center">Base Tone</label>
+                    <div class="relative">
+                        <select id="msgTone" class="appearance-none bg-slate-950 text-slate-200 text-sm font-medium w-full py-3 px-4 rounded-xl border border-slate-700 outline-none focus:ring-2 focus:ring-teal-500 transition shadow-inner">
+                            <option value="professional">Professional</option>
+                            <option value="casual">Friendly & Casual</option>
+                            <option value="urgent">Action-Oriented (Urgent)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+                            <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="draftBtn" onclick="processAll()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 text-white py-5 rounded-2xl font-bold text-lg transition-all shadow-xl shadow-teal-900/30 tracking-wide border border-teal-400/20">
+                Start Batch Generation (50 Max)
+            </button>
+            <div id="configError" class="text-center font-semibold text-red-400 mt-4 text-sm hidden"></div>
+        </section>
+
+        <!-- 3. Results Screen -->
+        <section id="resultsScreen" class="w-full max-w-6xl mx-auto hidden animate-in slide-in-from-right-8 duration-500">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="text-3xl font-bold text-white">Campaign Results</h3>
+                    <div id="statusMsg" class="font-semibold text-slate-400 mt-2 text-sm tracking-wide flex items-center gap-2"></div>
+                </div>
+                <button onclick="backToConfig()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg text-sm font-medium border border-slate-700 transition">
+                    ← Back to Setup
+                </button>
+            </div>
+            
+            <div id="tableContainer" class="rounded-2xl border border-slate-800 shadow-2xl bg-slate-900 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse table-fixed min-w-[800px]">
+                        <thead class="bg-slate-950/50 border-b border-slate-800 backdrop-blur-md">
+                            <tr>
+                                <th class="p-5 text-xs font-bold uppercase tracking-wider text-slate-400 w-1/5">Contact</th>
+                                <th class="p-5 text-xs font-bold uppercase tracking-wider text-slate-400 w-1/6">Custom Tone</th>
+                                <th class="p-5 text-xs font-bold uppercase tracking-wider text-slate-400 w-1/2">Generated Draft</th>
+                                <th class="p-5 text-xs font-bold uppercase tracking-wider text-slate-400 w-[15%] text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-slate-800/50"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="p-8 text-slate-500 text-xs font-medium text-center border-t border-slate-900 mt-auto">
+        Created by-Aadish Madhav
+    </footer>
+
+    <script>
+        let userApiKey = "";
+        
+        function showWhatsappSetup() { document.getElementById('getStartedBtn').classList.add('hidden'); document.getElementById('whatsappSetup').classList.remove('hidden'); document.getElementById('whatsappSetup').classList.add('flex');}
+        function goToApiSetup() { document.getElementById('whatsappSetup').classList.add('hidden'); document.getElementById('whatsappSetup').classList.remove('flex'); document.getElementById('apiSetup').classList.remove('hidden'); document.getElementById('apiSetup').classList.add('flex'); }
+        function startApp() { userApiKey = document.getElementById('apiKeyInput').value; if(!userApiKey) return alert("Please enter a valid API Key."); document.getElementById('homeScreen').classList.add('hidden'); document.getElementById('configScreen').classList.remove('hidden'); }
+        
+        function backToConfig() {
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('configScreen').classList.remove('hidden');
+            document.getElementById('draftBtn').innerHTML = "Start Batch Generation (50 Max)";
+            document.getElementById('draftBtn').disabled = false;
+        }
+
+        function updateFileStatus(id, sid) { 
+            const file = document.getElementById(id).files[0]; 
+            const statusEl = document.getElementById(sid);
+            if(file) {
+                statusEl.innerHTML = `<span class="text-teal-400 font-semibold flex items-center justify-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> ${file.name}</span>`;
+                document.getElementById('configError').classList.add('hidden');
+            } else {
+                statusEl.innerText = "No file selected";
+            }
+        }
+        
+        function updateStatus(m, c) { 
+            const el = document.getElementById('statusMsg'); 
+            el.innerHTML = m.includes('Processing') ? `<svg class="animate-spin h-4 w-4 text-teal-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> <span>${m}</span>` : `<span>${m}</span>`; 
+            el.style.color = c; 
+        }
+
+        async function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function callGemini(contents, attempt = 0) {
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${userApiKey}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(contents)
+                });
+                if(res.status === 429) throw new Error("Rate limit");
+                const data = await res.json();
+                if (data.error) throw new Error(data.error.message);
+                return data.candidates[0].content.parts[0].text.trim().replace(/["*]/g, "");
+            } catch(e) {
+                if(attempt < 6) { 
+                    const delay = Math.pow(2, attempt) * 2000; 
+                    updateStatus(`Rate limit pause... resuming in ${delay/1000}s (Attempt ${attempt + 1})`, "#fb923c");
+                    await new Promise(r => setTimeout(r, delay));
+                    return callGemini(contents, attempt + 1);
+                }
+                throw e;
+            }
+        }
+
+        async function regenerate(btn, index, name, phone, pdfBase64, encodedDataRow) {
+            try {
+                const dataRow = JSON.parse(decodeURIComponent(encodedDataRow));
+                const tone = document.getElementById(`tone-${index}`).value;
+                btn.innerText = "...";
+                btn.disabled = true;
+                
+                const msg = await callGemini({
+                    contents: [{ parts: [
+                        { inlineData: { mimeType: "application/pdf", data: pdfBase64 } },
+                        { text: `Draft a ${tone} 1-sentence WhatsApp message for ${name} based on this PDF. No emojis or markdown. Data: ${JSON.stringify(dataRow)}` }
+                    ]}]
+                });
+                
+                document.getElementById(`msg-${index}`).innerText = msg;
+                document.getElementById(`link-${index}`).href = `https://web.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`;
+                btn.innerText = "Regen";
+                btn.disabled = false;
+            } catch (error) {
+                console.error(error);
+                btn.innerText = "Failed";
+                setTimeout(() => { btn.innerText = "Regen"; btn.disabled = false; }, 2000);
+            }
+        }
+
+        async function processAll() {
+            const pdfFile = document.getElementById('pdfFile').files[0];
+            const excelFile = document.getElementById('excelFile').files[0];
+            const globalTone = document.getElementById('msgTone').value;
+            const errorEl = document.getElementById('configError');
+            
+            if (!pdfFile || !excelFile) {
+                errorEl.innerText = "Both PDF and Excel files are required.";
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            errorEl.classList.add('hidden');
+
+            const btn = document.getElementById('draftBtn');
+            btn.disabled = true;
+            btn.innerHTML = "Initializing Engine...";
+            
+            try {
+                const pdfBase64 = await readFileAsBase64(pdfFile);
+                const wb = XLSX.read(await excelFile.arrayBuffer(), {type: 'array'});
+                const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]).slice(0, 50);
+                
+                // Screen Transition
+                document.getElementById('configScreen').classList.add('hidden');
+                document.getElementById('resultsScreen').classList.remove('hidden');
+                
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = ""; 
+                
+                for (let i = 0; i < data.length; i++) {
+                    updateStatus(`Processing Contact ${i + 1} of ${data.length}...`, "#2dd4bf");
+                    const name = data[i].Name || 'User', phone = data[i].Phone || '';
+                    
+                    try {
+                        const msg = await callGemini({
+                            contents: [{ parts: [
+                                { inlineData: { mimeType: "application/pdf", data: pdfBase64 } },
+                                { text: `Draft a ${globalTone} 1-sentence WhatsApp message for ${name} based on this PDF. No emojis or markdown. Data: ${JSON.stringify(data[i])}` }
+                            ]}]
+                        });
+                        
+                        const safeData = encodeURIComponent(JSON.stringify(data[i]));
+
+                        tbody.insertAdjacentHTML('beforeend', `
+                            <tr class="hover:bg-slate-800/30 transition duration-200">
+                                <td class="p-5 font-semibold text-slate-200 align-top break-words whitespace-normal">${name}</td>
+                                <td class="p-5 align-top">
+                                    <div class="relative">
+                                        <select id="tone-${i}" class="appearance-none bg-slate-950 text-slate-300 text-xs font-medium w-full py-2 pl-3 pr-8 rounded border border-slate-700 outline-none focus:ring-1 focus:ring-teal-500 shadow-inner">
+                                            <option value="professional" ${globalTone==='professional'?'selected':''}>Professional</option>
+                                            <option value="casual" ${globalTone==='casual'?'selected':''}>Casual</option>
+                                            <option value="urgent" ${globalTone==='urgent'?'selected':''}>Urgent</option>
+                                        </select>
+                                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+                                            <svg class="fill-current h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="p-5 text-sm text-slate-300 leading-relaxed align-top break-words whitespace-normal" id="msg-${i}">${msg}</td>
+                                <td class="p-5 align-top text-center">
+                                    <div class="flex flex-col gap-2">
+                                        <a id="link-${i}" href="https://web.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}" target="_blank" class="w-full bg-teal-600 hover:bg-teal-500 text-white px-4 py-2.5 rounded-lg text-xs font-bold shadow-md transition-colors flex justify-center items-center gap-1">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg> Send
+                                        </a>
+                                        <button onclick="regenerate(this, ${i}, '${name.replace(/'/g, "\\'")}', '${phone}', '${pdfBase64}', '${safeData}')" class="w-full text-xs font-semibold text-slate-400 bg-slate-800 hover:bg-slate-700 hover:text-slate-200 border border-slate-700 px-4 py-2 rounded-lg transition-colors">Regen</button>
+                                    </div>
+                                </td>
+                            </tr>`);
+                        await new Promise(r => setTimeout(r, 2000)); 
+                    } catch(e) { 
+                        tbody.insertAdjacentHTML('beforeend', `<tr class="bg-red-950/10"><td class="p-5 font-semibold text-slate-200 align-top">${name}</td><td class="p-5"></td><td class="p-5 text-sm text-red-400 font-medium align-top">Failed to generate message.</td><td class="p-5"></td></tr>`); 
+                    }
+                }
+                updateStatus("Workspace Processing Complete!", "#2dd4bf");
+            } catch (err) { 
+                updateStatus("Error initializing files. Check formats.", "#ef4444"); 
+                document.getElementById('resultsScreen').classList.add('hidden');
+                document.getElementById('configScreen').classList.remove('hidden');
+            } finally { 
+                btn.disabled = false; 
+                btn.innerHTML = "Start Batch Generation (50 Max)"; 
+            }
+        }
+    </script>
+</body>
+</html>
