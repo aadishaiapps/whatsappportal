@@ -14,6 +14,13 @@
     </script>
     <style>
         .glass-card { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(16px); border: 1px solid rgba(51, 65, 85, 0.5); }
+        .force-wrap { word-break: break-word; overflow-wrap: break-word; }
+        
+        /* Custom scrollbar for contact list */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
     </style>
 </head>
 <body class="bg-slate-950 min-h-screen flex flex-col font-sans text-slate-100 selection:bg-teal-500/30 selection:text-teal-200" onload="initApp()">
@@ -96,8 +103,37 @@
                     </select>
                 </div>
             </div>
-            <div id="configError" class="text-center bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl mb-4 text-sm font-semibold hidden"></div>
-            <button id="draftBtn" onclick="processAll()" class="w-full bg-gradient-to-r from-teal-600 to-teal-500 text-white py-4 rounded-xl font-bold hover:from-teal-500 hover:to-teal-400 transition-all shadow-[0_10px_30px_-10px_rgba(20,184,166,0.5)] text-lg tracking-wide border border-teal-400/20">Generate Smart Drafts</button>
+            <div id="configError" class="text-center bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl mb-4 text-sm font-semibold hidden force-wrap"></div>
+            <button id="reviewBtn" onclick="prepareContacts()" class="w-full bg-gradient-to-r from-teal-600 to-teal-500 text-white py-4 rounded-xl font-bold hover:from-teal-500 hover:to-teal-400 transition-all shadow-[0_10px_30px_-10px_rgba(20,184,166,0.5)] text-lg tracking-wide border border-teal-400/20">Review Contacts</button>
+        </section>
+
+        <!-- Step 4.5: Contact Selection Screen -->
+        <section id="contactScreen" class="screen-section w-full max-w-4xl mx-auto mt-4 transition-all duration-300 transform opacity-0 translate-y-4 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-white">Select Contacts</h3>
+                <button onclick="navigate('configScreen')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition px-4 py-2 rounded-lg border border-slate-700 font-bold">← Back</button>
+            </div>
+            
+            <div class="glass-card p-6 rounded-3xl shadow-2xl">
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-4">
+                    <div class="relative w-full sm:w-1/2">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                        <input type="text" id="contactSearch" onkeyup="filterContacts()" placeholder="Search names or numbers..." class="w-full bg-slate-950 border border-slate-700 py-2.5 pl-10 pr-4 rounded-xl text-sm text-white focus:ring-1 focus:ring-teal-500 outline-none">
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <button onclick="selectAll(true)" class="flex-1 sm:flex-none text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition px-4 py-2.5 rounded-xl border border-slate-700 font-semibold">Select All</button>
+                        <button onclick="selectAll(false)" class="flex-1 sm:flex-none text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition px-4 py-2.5 rounded-xl border border-slate-700 font-semibold">Deselect All</button>
+                    </div>
+                </div>
+
+                <div id="contactList" class="bg-slate-950/50 rounded-2xl border border-slate-800 h-[400px] overflow-y-auto custom-scrollbar p-2 space-y-1 mb-6">
+                    <!-- Contacts populate here -->
+                </div>
+
+                <button id="startGenBtn" onclick="processSelected()" class="w-full bg-gradient-to-r from-teal-600 to-teal-500 text-white py-4 rounded-xl font-bold hover:from-teal-500 hover:to-teal-400 transition-all shadow-[0_10px_30px_-10px_rgba(20,184,166,0.5)] text-lg tracking-wide border border-teal-400/20 disabled:opacity-50 disabled:cursor-not-allowed">Generate 0 Drafts</button>
+            </div>
         </section>
 
         <!-- Step 5: Results -->
@@ -107,7 +143,11 @@
                     <h3 class="text-2xl font-bold text-white">Execution Dashboard</h3>
                     <div id="statusMsg" class="font-medium text-teal-400 mt-1 text-sm flex items-center gap-2">Ready...</div>
                 </div>
-                <div class="flex gap-3">
+                <div class="flex gap-4 items-center">
+                    <div class="flex items-center gap-2 bg-slate-900 p-2 rounded-lg border border-slate-700">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Emojis</span>
+                        <input type="checkbox" id="emojiToggle" checked onchange="toggleEmojis()" class="w-4 h-4 accent-teal-500 cursor-pointer">
+                    </div>
                     <button onclick="clearResults()" class="text-xs bg-red-900/30 hover:bg-red-900/50 text-red-400 transition px-4 py-2 rounded-lg border border-red-900/50 font-bold">Clear Memory</button>
                     <button onclick="navigate('configScreen')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition px-4 py-2 rounded-lg border border-slate-700 font-bold">← Edit Config</button>
                 </div>
@@ -134,8 +174,9 @@
     </footer>
 
     <script>
-        const screens = ['homeScreen', 'waSetupScreen', 'apiScreen', 'configScreen', 'resultsScreen'];
+        const screens = ['homeScreen', 'waSetupScreen', 'apiScreen', 'configScreen', 'contactScreen', 'resultsScreen'];
         let generatedData = [];
+        let parsedContacts = [];
         let pdfCache = ""; 
 
         function initApp() {
@@ -196,6 +237,18 @@
             sessionStorage.setItem('wa_current_screen', targetId);
         }
 
+        function toggleEmojis() {
+            const enabled = document.getElementById('emojiToggle').checked;
+            generatedData.forEach(row => {
+                const msgCell = document.getElementById(`msg-${row.id}`);
+                if (enabled) {
+                    regenerateRow(row.id, row.name, encodeURIComponent(JSON.stringify(row.rawData)), true);
+                } else {
+                    msgCell.innerText = msgCell.innerText.replace(/[\u{1F300}-\u{1F64F}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '').trim();
+                }
+            });
+        }
+
         function saveApiAndProceed() {
             const key = document.getElementById('apiKeyInput').value.trim();
             const errEl = document.getElementById('apiError');
@@ -211,6 +264,7 @@
         function clearResults() {
             if(!confirm("Erase all current drafts and file memory?")) return;
             generatedData = [];
+            parsedContacts = [];
             sessionStorage.removeItem('wa_results');
             sessionStorage.removeItem('wa_pdf_cache');
             document.getElementById('tableBody').innerHTML = '';
@@ -235,8 +289,8 @@
         function updateStatus(m, isError = false) { 
             const el = document.getElementById('statusMsg'); 
             el.innerHTML = m.includes('Processing') || m.includes('Generating') 
-                ? `<svg class="animate-spin h-4 w-4 text-teal-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> <span>${m}</span>` 
-                : `<span>${m}</span>`; 
+                ? `<svg class="animate-spin h-4 w-4 text-teal-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> <span class="force-wrap">${m}</span>` 
+                : `<span class="force-wrap">${m}</span>`; 
             el.className = `font-medium mt-1 text-sm flex items-center gap-2 ${isError ? 'text-red-400' : 'text-teal-400'}`;
         }
 
@@ -252,11 +306,17 @@
         async function callGemini(contents, attempt = 0) {
             const key = localStorage.getItem('wa_api_key');
             try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${key}`, {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
                     method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(contents)
                 });
+                
                 if(res.status === 429) throw new Error("Rate limit exceeded");
-                if(res.status === 400) throw new Error("Invalid API Key or Bad Request");
+                
+                if(!res.ok) {
+                    const errorData = await res.json();
+                    throw new Error(errorData.error?.message || "Invalid API Key or Bad Request");
+                }
+                
                 const data = await res.json();
                 if (data.error) throw new Error(data.error.message);
                 
@@ -272,10 +332,10 @@
             }
         }
 
-        async function processAll() {
+        // STEP 4 Logic: Read files and show Contact Select Screen
+        async function prepareContacts() {
             const pdfFile = document.getElementById('pdfFile').files[0];
             const excelFile = document.getElementById('excelFile').files[0];
-            const globalTone = document.getElementById('msgTone').value;
             const errorEl = document.getElementById('configError');
             
             if (!pdfFile || !excelFile) {
@@ -284,54 +344,124 @@
                 return;
             }
 
-            const btn = document.getElementById('draftBtn');
+            const btn = document.getElementById('reviewBtn');
             btn.disabled = true;
-            btn.innerHTML = "Processing Files...";
+            btn.innerHTML = "Reading Files...";
             
             try {
                 pdfCache = await readFileAsBase64(pdfFile);
                 try { sessionStorage.setItem('wa_pdf_cache', pdfCache); } catch(e) { console.warn("PDF too large for session cache."); }
 
                 const wb = XLSX.read(await excelFile.arrayBuffer(), {type: 'array'});
-                const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]).slice(0, 50); 
+                // Limiting to 200 internally to prevent browser memory crashes, but more than 50.
+                parsedContacts = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]).slice(0, 200); 
                 
-                generatedData = [];
-                navigate('resultsScreen');
-                const tbody = document.getElementById('tableBody');
-                tbody.innerHTML = "";
-                
-                for (let i = 0; i < data.length; i++) {
-                    updateStatus(`Generating draft ${i+1} of ${data.length}...`);
-                    const name = data[i].Name || 'User';
-                    const phone = data[i].Phone || '';
-                    
-                    const prompt = `Role: Expert Communicator. Write a 1-sentence ${globalTone} WhatsApp message to ${name}. Rule 1: Use *bold* for metrics/key terms. Rule 2: Add 1 professional business emoji (like 📈, 📊, 🚀). Rule 3: No quotes. Data: ${JSON.stringify(data[i])}`;
-                    
-                    let msg = "";
-                    let status = "success";
-                    try {
-                        msg = await callGemini({ contents: [{ parts: [{ inlineData: { mimeType: "application/pdf", data: pdfCache } }, { text: prompt }]}] });
-                    } catch (e) {
-                        msg = `Error: ${e.message}`;
-                        status = "error";
-                    }
+                document.getElementById('contactSearch').value = "";
+                renderContactList();
+                navigate('contactScreen');
 
-                    const rowData = { id: i, name, phone, msg, tone: globalTone, rawData: data[i], status };
-                    generatedData.push(rowData);
-                    appendRowToTable(rowData);
-                    
-                    sessionStorage.setItem('wa_results', JSON.stringify(generatedData));
-                    if(status === "success") await new Promise(r => setTimeout(r, 1500));
-                }
-                updateStatus(`Workflow Complete. ${generatedData.length} messages ready for deployment.`);
             } catch (err) {
-                errorEl.innerText = "Processing Error: Ensure files are standard format and uncorrupted.";
+                errorEl.innerText = `File Error: ${err.message || 'Ensure files are standard format.'}`;
                 errorEl.classList.remove('hidden');
-                navigate('configScreen');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = "Generate Smart Drafts";
+                btn.innerHTML = "Review Contacts";
             }
+        }
+
+        // UI Logic for Contact Select Screen
+        function renderContactList(filterText = "") {
+            const listEl = document.getElementById('contactList');
+            listEl.innerHTML = "";
+            let matchCount = 0;
+
+            parsedContacts.forEach((c, idx) => {
+                const name = c.Name || 'Unknown Contact';
+                const phone = c.Phone || 'No Phone Number';
+                const searchString = `${name} ${phone}`.toLowerCase();
+                
+                if (searchString.includes(filterText.toLowerCase())) {
+                    matchCount++;
+                    listEl.innerHTML += `
+                        <label class="flex items-center gap-4 p-3 hover:bg-slate-800/80 rounded-xl cursor-pointer transition-colors border border-transparent hover:border-slate-700 bg-slate-900/50">
+                            <input type="checkbox" id="chk-${idx}" class="contact-checkbox w-5 h-5 accent-teal-500 rounded border-slate-700 cursor-pointer" checked onchange="updateGenCount()">
+                            <div class="flex-grow">
+                                <div class="font-bold text-sm text-slate-200">${name}</div>
+                                <div class="text-xs text-slate-500 mt-0.5">${phone}</div>
+                            </div>
+                        </label>
+                    `;
+                }
+            });
+
+            if (matchCount === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-slate-500 text-sm">No contacts matched your search.</div>`;
+            }
+
+            updateGenCount();
+        }
+
+        function filterContacts() {
+            const val = document.getElementById('contactSearch').value;
+            renderContactList(val);
+        }
+
+        function selectAll(state) {
+            document.querySelectorAll('.contact-checkbox').forEach(cb => cb.checked = state);
+            updateGenCount();
+        }
+
+        function updateGenCount() {
+            const count = document.querySelectorAll('.contact-checkbox:checked').length;
+            const btn = document.getElementById('startGenBtn');
+            btn.innerText = `Generate ${count} Drafts`;
+            btn.disabled = count === 0;
+        }
+
+        // STEP 5 Logic: Process only selected contacts
+        async function processSelected() {
+            const selectedCheckboxes = document.querySelectorAll('.contact-checkbox:checked');
+            if(selectedCheckboxes.length === 0) return;
+
+            const selectedIndices = Array.from(selectedCheckboxes).map(cb => parseInt(cb.id.split('-')[1]));
+            const globalTone = document.getElementById('msgTone').value;
+            const emojiEnabled = document.getElementById('emojiToggle').checked;
+
+            generatedData = [];
+            document.getElementById('tableBody').innerHTML = "";
+            navigate('resultsScreen');
+            
+            for (let i = 0; i < selectedIndices.length; i++) {
+                const dataIndex = selectedIndices[i];
+                const contactData = parsedContacts[dataIndex];
+                
+                updateStatus(`Generating draft ${i+1} of ${selectedIndices.length}...`);
+                const name = contactData.Name || 'User';
+                const phone = contactData.Phone || '';
+                
+                const emojiRule = emojiEnabled ? "Rule 2: Add 1 professional business emoji (like 📈, 📊, 🚀)." : "Rule 2: Do NOT include any emojis.";
+                const prompt = `Role: Expert Communicator. Write a 1-sentence ${globalTone} WhatsApp message to ${name}. Rule 1: Use *bold* for metrics/key terms. ${emojiRule} Rule 3: No quotes. Data: ${JSON.stringify(contactData)}`;
+                
+                let msg = "";
+                let status = "success";
+                try {
+                    msg = await callGemini({ contents: [{ parts: [{ inlineData: { mimeType: "application/pdf", data: pdfCache } }, { text: prompt }]}] });
+                } catch (e) {
+                    msg = `API Error: ${e.message}`; // Safely catches and displays the error in the row instead of crashing app
+                    status = "error";
+                }
+
+                const rowData = { id: dataIndex, name, phone, msg, tone: globalTone, rawData: contactData, status };
+                generatedData.push(rowData);
+                appendRowToTable(rowData);
+                
+                sessionStorage.setItem('wa_results', JSON.stringify(generatedData));
+                
+                if(status === "success" && i < selectedIndices.length - 1) {
+                    await new Promise(r => setTimeout(r, 4100)); // Rate limit buffer
+                }
+            }
+            updateStatus(`Workflow Complete. ${generatedData.length} messages ready for deployment.`);
         }
 
         function renderTable() {
@@ -356,10 +486,10 @@
                         <option value="urgent" ${data.tone==='urgent'?'selected':''}>Urgent</option>
                     </select>
                 </td>
-                <td class="p-5 text-slate-300 break-words whitespace-normal align-top leading-relaxed ${data.status === 'error' ? 'text-red-400 font-medium' : ''}" id="msg-${data.id}">${data.msg}</td>
+                <td class="p-5 text-slate-300 break-words whitespace-normal align-top leading-relaxed force-wrap ${data.status === 'error' ? 'text-red-400 font-medium' : ''}" id="msg-${data.id}">${data.msg}</td>
                 <td class="p-5 align-top">
                     <div class="flex flex-col gap-2">
-                        <a id="link-${data.id}" href="https://web.whatsapp.com/send?phone=${data.phone}&text=${encodeURIComponent(data.msg)}" target="_blank" rel="noopener noreferrer" class="bg-teal-600 hover:bg-teal-500 transition px-3 py-2.5 rounded-lg text-[11px] font-bold tracking-wider text-center text-white shadow-md flex items-center justify-center gap-2"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg> SEND</a>
+                        <a id="link-${data.id}" href="https://web.whatsapp.com/send?phone=${data.phone}&text=${encodeURIComponent(data.msg)}" target="_blank" rel="noopener noreferrer" class="bg-teal-600 hover:bg-teal-500 transition px-3 py-2.5 rounded-lg text-[11px] font-bold tracking-wider text-center text-white shadow-md flex items-center justify-center gap-2 ${data.status === 'error' ? 'opacity-50 pointer-events-none' : ''}"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg> SEND</a>
                         <button onclick="regenerateRow(${data.id}, '${data.name.replace(/'/g, "\\'")}', '${safeData}')" id="regenbtn-${data.id}" class="text-[10px] font-bold uppercase tracking-widest text-slate-400 bg-slate-800 hover:bg-slate-700 hover:text-white border border-slate-700 px-3 py-2 rounded-lg transition-colors">Regenerate</button>
                     </div>
                 </td>
@@ -367,10 +497,12 @@
             tbody.appendChild(tr);
         }
 
-        async function regenerateRow(id, name, encodedData) {
+        async function regenerateRow(id, name, encodedData, forceEmoji = false) {
             const btn = document.getElementById(`regenbtn-${id}`);
             const msgCell = document.getElementById(`msg-${id}`);
+            const linkBtn = document.getElementById(`link-${id}`);
             const tone = document.getElementById(`tone-${id}`).value;
+            const emojiEnabled = document.getElementById('emojiToggle').checked;
             
             let currentPdf = pdfCache || sessionStorage.getItem('wa_pdf_cache');
             if(!currentPdf) {
@@ -384,13 +516,16 @@
                 pdfCache = currentPdf;
             }
 
-            btn.innerText = "WAIT...";
-            btn.disabled = true;
-            msgCell.classList.add('animate-pulse', 'text-teal-400/50');
+            if(!forceEmoji) {
+                btn.innerText = "WAIT...";
+                btn.disabled = true;
+                msgCell.classList.add('animate-pulse', 'text-teal-400/50');
+            }
 
             try {
                 const rawData = JSON.parse(decodeURIComponent(encodedData));
-                const prompt = `Role: Expert Communicator. Write a 1-sentence ${tone} WhatsApp message to ${name}. Rule 1: Use *bold* for metrics/key terms. Rule 2: Add 1 professional business emoji. Rule 3: No quotes. Data: ${JSON.stringify(rawData)}`;
+                const emojiInstruction = emojiEnabled ? "Add 1 professional business emoji." : "Do not include any emojis.";
+                const prompt = `Role: Expert Communicator. Write a 1-sentence ${tone} WhatsApp message to ${name}. Rule 1: Use *bold* for metrics/key terms. Rule 2: ${emojiInstruction} Rule 3: No quotes. Data: ${JSON.stringify(rawData)}`;
                 
                 const newMsg = await callGemini({ contents: [{ parts: [
                     { inlineData: { mimeType: "application/pdf", data: currentPdf } },
@@ -399,6 +534,7 @@
                 
                 msgCell.innerText = newMsg;
                 msgCell.classList.remove('animate-pulse', 'text-teal-400/50', 'text-red-400', 'font-medium');
+                linkBtn.classList.remove('opacity-50', 'pointer-events-none');
                 
                 const rowIdx = generatedData.findIndex(r => r.id === id);
                 if(rowIdx > -1) {
@@ -406,12 +542,13 @@
                     generatedData[rowIdx].tone = tone;
                     generatedData[rowIdx].status = "success";
                     sessionStorage.setItem('wa_results', JSON.stringify(generatedData));
-                    document.getElementById(`link-${id}`).href = `https://web.whatsapp.com/send?phone=${generatedData[rowIdx].phone}&text=${encodeURIComponent(newMsg)}`;
+                    linkBtn.href = `https://web.whatsapp.com/send?phone=${generatedData[rowIdx].phone}&text=${encodeURIComponent(newMsg)}`;
                 }
             } catch (error) {
-                msgCell.innerText = `Error: ${error.message}`;
+                msgCell.innerText = `API Error: ${error.message}`;
                 msgCell.classList.remove('animate-pulse', 'text-teal-400/50');
-                msgCell.classList.add('text-red-400', 'font-medium');
+                msgCell.classList.add('text-red-400', 'font-medium', 'force-wrap');
+                linkBtn.classList.add('opacity-50', 'pointer-events-none');
             } finally {
                 btn.innerText = "Regenerate";
                 btn.disabled = false;
